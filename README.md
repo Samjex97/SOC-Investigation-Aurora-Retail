@@ -1,136 +1,169 @@
 
 # 🛡️ Aurora Retail Group
-## Security Incident Investigation | SOC Analyst Portfolio
+## Security Incident Investigation | SOC Analyst Case Study
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Focus-SOC%20Analysis-0A66C2?style=for-the-badge&logo=securityscorecard&logoColor=white" />
+  <img src="https://img.shields.io/badge/SOC-Blue%20Team-0A66C2?style=for-the-badge" />
   <img src="https://img.shields.io/badge/SIEM-Splunk-65A637?style=for-the-badge&logo=splunk&logoColor=white" />
   <img src="https://img.shields.io/badge/Network%20Analysis-Zeek-4B8BBE?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Platform-TryHackMe-212C42?style=for-the-badge&logo=tryhackme&logoColor=white" />
 </p>
 
 <p align="center">
-  <b>Blue Team | Threat Detection | Windows Event Analysis | Incident Response</b>
+  <b>Threat Detection | Windows Event Analysis | Service Account Investigation | Lateral Movement</b>
 </p>
 
 ---
 
-## 📌 Project Overview
+## 📌 01. Project Overview
 
-This project documents a simulated security incident investigation involving **Aurora Retail Group**, an enterprise environment where suspicious activity potentially affects a web application service account.
+This project documents a security investigation conducted in a simulated enterprise environment involving **Aurora Retail Group**.
 
-The investigation focuses on identifying unusual authentication activity, analyzing Windows Security Events, investigating privileged group membership changes, and correlating endpoint activity with network telemetry.
+The investigation starts with a potentially compromised web application service account and follows its activity across multiple systems using Splunk.
 
-The main objective was to investigate a potential attack chain using **Splunk as the SIEM platform**, applying SPL queries to identify suspicious patterns and correlate events from multiple data sources.
+The objective was to identify suspicious authentication patterns, investigate Windows Security events, analyze privileged group membership changes, and correlate endpoint activity with network telemetry.
 
-Rather than relying on isolated alerts, this investigation follows a structured SOC workflow based on evidence collection, event correlation, timeline reconstruction, and analytical validation.
+Using Splunk as the primary SIEM platform, I investigated different log sources to reconstruct a possible attack sequence.
 
-> ⚠️ This is a simulated educational investigation. It does not represent a real security incident.
+The investigation focused on:
 
----
+- Suspicious HTTP POST requests targeting the customer portal.
+- Windows authentication activity involving a service account.
+- Batch logon events.
+- Changes to privileged security group membership.
+- Network and Remote Interactive logons.
+- RDP activity identified through Zeek.
+- Network connection metadata and transferred bytes.
 
-## 🎯 Investigation Objectives
+**The main goal was to understand how an apparently legitimate service account could potentially be abused to access internal resources.**
 
-- 🔍 Identify suspicious HTTP activity involving the public-facing web application.
-- 🖥️ Investigate Windows Security authentication events.
-- 🔐 Analyze service account activity and unusual logon patterns.
-- 👥 Identify potentially unauthorized privileged group membership changes.
-- 🌐 Investigate network connections between internal systems.
-- 📡 Analyze RDP activity using Zeek telemetry.
-- 📊 Correlate events from different data sources using Splunk.
-- 🕒 Reconstruct a chronological incident timeline.
-- 📝 Produce an evidence-based incident assessment.
+> ⚠️ This is a simulated investigation performed in a cybersecurity training environment. Specific challenge answers and solution flags are intentionally excluded.
 
 ---
 
-## 🏢 Scenario Description
+## 🎯 02. Investigation Objectives
 
-Aurora Retail Group operates a customer-facing web portal connected to an internal Windows infrastructure.
+The investigation was structured around the following security questions:
 
-The investigation uses a service account associated with the web application as the primary investigative pivot.
-
-Several suspicious activities are considered during the investigation:
-
-| Area | Investigative Focus |
+| Area | Objective |
 |---|---|
-| Web Application | Unusual HTTP requests and application activity |
-| Authentication | Unexpected service account logons |
-| Windows Security | Successful logons and security events |
-| Privilege Management | Changes to privileged security groups |
-| Remote Access | Network and remote-interactive sessions |
-| Network Traffic | Connections between internal systems |
-| Data Transfer | Analysis of network traffic volume |
-
-The investigation explores whether these activities could be related to service account abuse, privilege escalation, or lateral movement.
+| Web Application | Identify unusual HTTP requests |
+| Authentication | Investigate service account logons |
+| Windows Security | Analyze successful authentication events |
+| Batch Logon | Identify non-interactive batch activity |
+| Privilege Changes | Investigate security group membership modifications |
+| Remote Access | Identify network and remote-interactive sessions |
+| Network Monitoring | Correlate RDP activity using Zeek |
+| Data Transfer | Examine network traffic volume |
+| Incident Response | Reconstruct the possible attack sequence |
 
 ---
 
-## 🛠️ Tools & Technologies
+## 🏢 03. Initial Scenario — Service Account Investigation
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Splunk-SIEM-65A637?style=flat-square&logo=splunk&logoColor=white" />
-  <img src="https://img.shields.io/badge/Windows-Security%20Logs-0078D4?style=flat-square&logo=windows&logoColor=white" />
-  <img src="https://img.shields.io/badge/Zeek-Network%20Monitoring-4B8BBE?style=flat-square" />
-  <img src="https://img.shields.io/badge/SPL-Search%20Language-orange?style=flat-square" />
-  <img src="https://img.shields.io/badge/TryHackMe-Lab-red?style=flat-square&logo=tryhackme&logoColor=white" />
-</p>
+The starting point of the investigation was a service account associated with the company's web application.
 
-| Technology | Purpose |
+A service account normally performs specific application-related operations. Unexpected authentication activity or access to resources outside its normal scope can represent an important security indicator.
+
+### Potential indicators of compromise
+
+- Access occurring at unusual times.
+- Authentication from unexpected IP addresses.
+- Account usage for operations outside its normal purpose.
+- Unusual requests targeting the customer portal.
+- Suspicious activity on internal endpoints.
+- Network connections to unusual external destinations.
+
+### Initial investigative hypothesis
+
+The investigation considered whether suspicious web application activity could be related to subsequent misuse of the service account.
+
+Rather than assuming that the account was compromised, I used available logs to investigate its authentication history, permissions, and network activity.
+
+---
+
+# 🔍 04. Investigation Process
+
+## Phase 1 — Web Application Analysis
+
+The first step was reviewing web logs to identify an unusual HTTP POST request associated with the beginning of the incident.
+
+I examined the HTTP request details, focusing on:
+
+| Field | Purpose |
 |---|---|
-| Splunk Enterprise | SIEM searches, event correlation and investigation |
-| SPL | Search Processing Language |
-| Windows Event Logs | Authentication and security monitoring |
-| XmlWinEventLog:Security | Windows Security event analysis |
-| Zeek | Network connection and RDP analysis |
-| TryHackMe | Simulated cybersecurity investigation environment |
+| Timestamp | Establish when the request occurred |
+| HTTP Method | Identify the type of request |
+| URI Path | Understand which application resource was accessed |
+| Source IP | Identify the requesting client |
+| Destination IP | Identify the web server |
+| User-Agent | Understand which client generated the request |
+| HTTP Status | Review the server response |
+
+### Investigation approach
+
+I identified the suspicious POST event and examined its client details.
+
+The objective was to establish the relationship between the requesting system and the public-facing web server before moving to Windows authentication logs.
+
+**Security relevance:** an unusual HTTP request does not automatically indicate exploitation. It provides an investigative starting point that must be correlated with other evidence.
 
 ---
 
-# 🔎 Investigation Process
+## Phase 2 — Windows Security Log Analysis
 
-## 1. Web Application Investigation
+After reviewing the web activity, I moved to Windows Security logs.
 
-The first stage focused on identifying unusual HTTP activity involving the customer-facing web application.
+The relevant Splunk source was:
 
-I reviewed web traffic logs and filtered HTTP POST requests to identify potentially suspicious application interactions.
+`XmlWinEventLog:Security`
 
-### Investigation goals
+This sourcetype contains Windows Security auditing events and is particularly useful for investigating authentication, account activity, and privilege changes.
 
-- Identify unusual HTTP methods.
-- Review requested URI paths.
-- Examine source and destination IP addresses.
-- Identify the client responsible for the request.
-- Correlate web activity with subsequent endpoint events.
+### Windows Event IDs reviewed
 
-### Example SPL Query
+| Event ID | Description | Investigative relevance |
+|---|---|---|
+| 4624 | Successful logon | Identify successful authentication |
+| 4625 | Failed logon | Investigate failed authentication |
+| 4672 | Special privileges assigned | Review privileged sessions |
+| 4688 | Process creation | Investigate process execution, when auditing is enabled |
+| 4728 | Member added to a security-enabled global group | Investigate group membership changes |
 
-```spl
-index=web sourcetype="<WEB_LOG_SOURCE>"
-method="POST"
-| table _time src_ip dest_ip method uri_path status user_agent
-| sort 0 _time
-```
+### Time range configuration
 
-**Skills demonstrated:**
+I narrowed the time range to the period surrounding the suspicious web activity.
 
-- HTTP log analysis
-- Suspicious request identification
-- Source IP investigation
-- Web-to-endpoint event correlation
+This allowed me to focus on the authentication events immediately preceding the initial suspicious request.
+
+**Why this matters:** filtering by time and host reduces unrelated events and makes it easier to correlate activity across different log sources.
 
 ---
 
-## 2. Windows Authentication Analysis
+## Phase 3 — Batch Logon Investigation
 
-The next stage involved investigating Windows Security logs to understand how the service account was being used.
-
-I selected the relevant Windows Security data source and examined successful authentication events.
+The next step was identifying successful logons associated with batch execution on the web server.
 
 ### Windows Event ID 4624
 
-Event ID **4624** records a successful logon.
+Event ID 4624 records successful Windows logons.
 
-An important part of the investigation was understanding the different Windows Logon Types.
+I filtered the Security logs by:
+
+- Windows Security sourcetype.
+- Relevant web server hostname.
+- EventCode 4624.
+- LogonType 4.
+
+### Original SPL Query
+
+```spl
+index=* sourcetype="XmlWinEventLog:Security" host="AUR-WEB01.aurora.local" EventCode=4624
+| reverse
+| search LogonType=4
+```
+
+### Understanding Windows Logon Types
 
 | Logon Type | Description |
 |---|---|
@@ -140,352 +173,438 @@ An important part of the investigation was understanding the different Windows L
 | 5 | Service |
 | 7 | Unlock |
 | 10 | Remote Interactive |
-| 11 | Cached Interactive |
 
-Understanding these values is essential when investigating service accounts and identifying potentially unusual authentication behavior.
-
-### Example SPL Query
-
-```spl
-index=* sourcetype="XmlWinEventLog:Security"
-EventCode=4624
-| table _time host TargetUserName LogonType IpAddress
-| sort 0 _time
-```
-
-### Filtering Network and Remote Interactive Logons
-
-```spl
-index=* sourcetype="XmlWinEventLog:Security"
-EventCode=4624
-| search LogonType=3 OR LogonType=10
-| table _time host TargetUserName LogonType IpAddress
-| sort 0 _time
-```
-
-### Investigative Approach
-
-I focused on:
-
-- Identifying successful logons.
-- Understanding the account involved.
-- Differentiating network and remote-interactive authentication.
-- Reviewing source IP addresses.
-- Comparing authentication activity across systems.
-- Identifying patterns that could indicate unauthorized account usage.
-
-### 📸 Evidence — Windows Authentication
-
-![Windows Batch Logon Investigation](images/01-windows-batch-logon-investigation.webp)
-
----
-
-## 3. Privilege Escalation Investigation
-
-An important stage of the investigation was reviewing changes to Windows security group membership.
-
-### Windows Event ID 4728
-
-Event ID **4728** records the addition of a member to a security-enabled global group.
-
-This event is particularly relevant when investigating:
-
-- Unexpected privilege changes.
-- Suspicious administrative activity.
-- Service account abuse.
-- Potential privilege escalation.
-
-### Example SPL Query
-
-```spl
-index=* sourcetype="XmlWinEventLog:Security"
-EventCode=4728
-| table _time host SubjectUserName TargetUserName MemberName TargetDomainName
-| sort 0 _time
-```
+A Batch Logon is commonly associated with scheduled tasks or processes running without direct interactive user involvement.
 
 ### What I investigated
 
-I examined the following fields:
+- Which account performed the batch logon?
+- Which host recorded the event?
+- When did the authentication occur?
+- Was the activity consistent with the expected purpose of the service account?
 
-| Field | Investigative Purpose |
-|---|---|
-| SubjectUserName | Account performing the change |
-| MemberName | Account being added |
-| TargetUserName | Security group receiving the member |
-| TargetDomainName | Domain associated with the group |
-| _time | Timestamp of the event |
-| host | System recording the event |
+This step helped establish a baseline for the subsequent authentication investigation.
 
-The objective was to understand who initiated the change, which account was affected, and whether the activity was consistent with authorized administration.
+### 📸 Evidence 01 — Windows Batch Logon
 
-### 📸 Evidence — Group Membership Investigation
-
-![Windows Privilege Escalation Investigation](images/02-privileged-group-membership-investigation.webp)
+![Windows Batch Logon Investigation](images/01-windows-batch-logon.png)
 
 ---
 
-## 4. Post-Authentication Investigation
+## Phase 4 — Privileged Group Membership Investigation
 
-After identifying relevant authentication activity and reviewing group membership changes, I expanded the investigation to understand how the account was being used across the internal environment.
+After examining authentication activity, I investigated a Windows Security event associated with a change in global security group membership.
 
-The focus was on identifying successful network and remote-interactive logons.
+### Windows Event ID 4728
 
-### Example SPL Query
+Event ID 4728 records when a member is added to a security-enabled global group.
+
+This is particularly relevant when investigating possible privilege escalation.
+
+### Original SPL Query
 
 ```spl
-index=* sourcetype="XmlWinEventLog:Security"
-EventCode=4624
+index=* sourcetype="XmlWinEventLog:Security" EventCode=4728 *4728*
+```
+
+### Fields examined in the Windows Event
+
+I inspected the raw XML event to understand the different identities involved in the operation.
+
+| XML Field | Meaning |
+|---|---|
+| SubjectUserName | User who performed the change |
+| SubjectDomainName | Domain of the initiating user |
+| MemberName | Account added to the group |
+| TargetUserName | Group receiving the new member |
+| TargetDomainName | Domain of the target group |
+| TimeCreated | Timestamp of the operation |
+| Computer | System recording the event |
+
+### Investigative approach
+
+The analysis focused on three main questions:
+
+1. Who initiated the group membership modification?
+2. Which account was added?
+3. Which security group received the new member?
+
+The event was recorded by the Domain Controller.
+
+I compared its timestamp with the suspicious web activity and the previously identified authentication events.
+
+### Security relevance
+
+Adding a service account to an administrative group can significantly increase its access privileges.
+
+However, a group membership change alone does not establish malicious privilege escalation.
+
+The event must be evaluated against authorized administrative activity and the account's expected permissions.
+
+### 📸 Evidence 02 — Privileged Group Membership
+
+![Windows Group Membership Investigation](images/02-privileged-group-membership.png)
+
+---
+
+## Phase 5 — Network and Remote Interactive Authentication
+
+After identifying the group membership change, I expanded the investigation to examine successful logons associated with network and remote-interactive sessions.
+
+The objective was to understand whether the service account was being used to access additional internal systems.
+
+### Original SPL Query
+
+```spl
+index=* sourcetype="XmlWinEventLog:Security" EventCode=4624
 | search LogonType=3 OR LogonType=10
 | table _time host TargetUserName LogonType IpAddress
-| sort 0 _time
+| sort _time
 ```
 
-### Investigative Objectives
+### Logon Types investigated
 
-- Identify systems accessed by the account.
-- Review remote authentication activity.
-- Compare authentication timestamps.
-- Identify source and destination relationships.
-- Investigate potential lateral movement.
+| Logon Type | Description | Security relevance |
+|---|---|---|
+| 3 | Network | Access to network resources |
+| 10 | Remote Interactive | Remote Desktop sessions |
 
-A successful remote logon alone does not prove malicious activity. It must be evaluated against the expected behavior of the account and the environment.
+### Why these events matter
 
-### 📸 Evidence — Authentication Activity
+A Network Logon can indicate access to remote network resources.
 
-![Network and Remote Interactive Logons](images/03-network-and-remote-interactive-logons.webp)
+A Remote Interactive Logon is associated with remote interactive access, including RDP.
+
+By examining the account, host, timestamp, and IP address, I could investigate how the account was being used after the earlier authentication and group membership events.
+
+### Fields extracted
+
+- `_time`
+- `host`
+- `TargetUserName`
+- `LogonType`
+- `IpAddress`
+
+The `table` command was used to organize the relevant information, while `sort _time` helped reconstruct the chronological sequence.
+
+### 📸 Evidence 03 — Network and Remote Interactive Logons
+
+![Network and Remote Interactive Logons](images/03-network-remote-logons.png)
 
 ---
 
-## 5. Network Traffic Analysis with Zeek
+## Phase 6 — RDP Investigation with Zeek
 
-To investigate the network activity further, I used Zeek telemetry indexed in Splunk.
+After identifying remote-interactive authentication activity in Windows Security logs, I moved to Zeek telemetry to investigate the associated network connection.
 
-The objective was to correlate authentication activity with actual network connections between internal systems.
+The relevant sourcetype was:
 
-### Zeek Connection Logs
+`zeek:rdp`
 
-The `zeek:conn` data source provides useful metadata about network connections, including:
+Zeek provides network-level visibility that can complement Windows authentication logs.
 
-- Source IP address
-- Destination IP address
-- Source port
-- Destination port
-- Connection timestamp
-- Original bytes
-- Response bytes
+### Investigation objectives
 
-### Example SPL Query
+- Identify the source system.
+- Identify the destination system.
+- Review the RDP connection.
+- Examine the account associated with the session.
+- Correlate the network event with Windows authentication timestamps.
 
-```spl
-index=network sourcetype="zeek:conn"
-"<SOURCE_IP>" "<DESTINATION_IP>"
-| table _time src dest src_port dest_port orig_bytes resp_bytes
-| sort 0 _time
-```
+### RDP event analysis
 
-### RDP Investigation
+The Zeek RDP event provided additional context about the remote session, including:
 
-Remote Desktop Protocol activity can also be investigated using Zeek RDP logs.
-
-```spl
-index=network sourcetype="zeek:rdp"
-| table _time id.orig_h id.resp_h user auth_success
-| sort 0 _time
-```
-
-*Note: Field names may vary depending on the Zeek version and Splunk field extractions. I verify the available fields before using them in an investigation.*
-
----
-
-## 6. Network Data Transfer Analysis
-
-Another important part of the investigation was understanding how much data was exchanged during network connections.
-
-I examined two important Zeek fields:
-
-| Field | Meaning |
+| Information | Purpose |
 |---|---|
-| orig_bytes | Data sent by the connection originator |
-| resp_bytes | Data sent by the connection responder |
+| Timestamp | Correlate the connection with other events |
+| Source IP | Identify the initiating system |
+| Source Port | Identify the originating port |
+| Destination IP | Identify the remote system |
+| Destination Port | Identify the RDP service |
+| Username | Identify the associated account |
+| Encryption | Review encryption information |
+| Authentication method | Examine authentication metadata |
 
-These fields help analysts understand the direction and volume of network traffic.
+The destination port associated with RDP is TCP 3389.
 
-### Important Security Consideration
+### Why correlate Windows and Zeek?
 
-A large amount of transferred data does not automatically indicate data exfiltration.
+Windows Security logs help identify authentication events, while Zeek provides network-level information about the connection.
 
-To establish possible exfiltration, additional evidence would be required, including:
+Using both sources provides a more complete understanding of remote access activity.
+
+---
+
+## Phase 7 — Network Connection Analysis
+
+The final technical stage focused on the connection metadata using Zeek's `conn` logs.
+
+The objective was to investigate the communication between the systems identified during the RDP analysis.
+
+### Sourcetype
+
+`zeek:conn`
+
+### Original SPL Query
+
+```spl
+index=network sourcetype="zeek:conn" "10.81.112.251" "10.81.73.36"
+| table _time dest dest_port src src_port orig_bytes resp_bytes
+| sort _time
+```
+
+### Fields investigated
+
+| Field | Description |
+|---|---|
+| `_time` | Connection timestamp |
+| `src` | Source IP address |
+| `src_port` | Source port |
+| `dest` | Destination IP address |
+| `dest_port` | Destination port |
+| `orig_bytes` | Bytes sent by the connection originator |
+| `resp_bytes` | Bytes sent by the connection responder |
+
+### Understanding directional traffic
+
+Two important fields in this investigation were:
+
+**orig_bytes**
+
+Represents the number of bytes sent by the connection originator.
+
+**resp_bytes**
+
+Represents the number of bytes sent by the connection responder.
+
+These values help determine the amount of data exchanged during a connection.
+
+### Important analytical distinction
+
+A high number of response bytes does not automatically demonstrate data exfiltration.
+
+The byte count only describes network traffic volume in one direction.
+
+To confirm possible exfiltration, additional evidence would be required, such as:
 
 - Destination reputation.
-- Network traffic patterns.
-- Protocol analysis.
-- Access to sensitive files.
-- Proxy and firewall telemetry.
-- Comparison with normal network behavior.
+- Protocol and application context.
+- Evidence of sensitive file access.
+- Proxy and firewall logs.
+- Data transfer patterns.
+- Comparison with normal network activity.
 
-This distinction is important when producing accurate SOC reports.
+### 📸 Evidence 04 — Zeek Connection Analysis
 
-### 📸 Evidence — Zeek Network Analysis
-
-![Zeek Network Traffic Investigation](images/04-zeek-network-traffic-analysis.webp)
+![Zeek Network Connection Analysis](images/04-zeek-network-traffic.png)
 
 ---
 
-# 🧩 Incident Correlation
+# 🕒 05. Incident Timeline
 
-One of the main objectives was to correlate multiple independent data sources instead of investigating each event in isolation.
+After examining the different data sources, I organized the events chronologically.
 
-The investigation considered the following potential sequence:
+The following timeline summarizes the investigative sequence observed in the lab.
+
+**Date: 11 August 2026**
+
+| Time (UTC) | Event | Data Source |
+|---|---|---|
+| 09:15:28 | Batch logon activity | Windows Security |
+| 09:16:13 | Suspicious HTTP POST request | Web Logs |
+| 09:16:43 | RDP network activity | Zeek RDP |
+| 09:16:43 | Global security group membership change | Windows Security |
+
+The close timing between these events made correlation important.
+
+However, chronological proximity does not independently prove that one event caused another.
+
+---
+
+# 🧩 06. Possible Attack Chain
+
+Based on the investigative hypotheses and collected telemetry, I considered the following possible attack sequence.
 
 ```text
-          PUBLIC WEB APPLICATION
-                    |
-                    v
-          Suspicious HTTP Activity
-                    |
-                    v
-           SERVICE ACCOUNT
-                    |
-                    v
-         Windows Authentication
-                    |
-                    v
-       Privileged Group Investigation
-                    |
-                    v
-          Internal Remote Access
-                    |
-                    v
-            Network Analysis
-                    |
-                    v
-          Incident Assessment
+                  CUSTOMER PORTAL
+                        |
+                        v
+              Suspicious HTTP Request
+                        |
+                        v
+               WEB APPLICATION SERVER
+                        |
+                        v
+              SERVICE ACCOUNT ACTIVITY
+                        |
+                        v
+                BATCH AUTHENTICATION
+                        |
+                        v
+             PRIVILEGED GROUP CHANGE
+                        |
+                        v
+              INTERNAL REMOTE ACCESS
+                        |
+                        v
+                  RDP CONNECTION
+                        |
+                        v
+               NETWORK DATA EXCHANGE
+                        |
+                        v
+               FURTHER INVESTIGATION
 ```
 
-This sequence represents an investigative hypothesis. The chronological proximity of events does not, by itself, establish causation.
+### Potential attack stages
+
+**1. Initial Access**
+
+An attacker may interact with the public-facing customer portal, potentially exploiting an application vulnerability.
+
+**2. Code Execution**
+
+A vulnerable application could potentially allow unauthorized command execution on the web server.
+
+**3. Credential Access**
+
+An attacker may attempt to obtain stored credentials, passwords, or authentication tokens.
+
+**4. Privilege Escalation**
+
+Compromised credentials or unauthorized group membership changes could provide additional privileges.
+
+**5. Lateral Movement**
+
+The attacker may use the obtained access to connect to internal systems, including file servers.
+
+**6. Data Collection and Exfiltration**
+
+An attacker may collect sensitive information and attempt to transfer it to an external destination.
+
+> These stages represent a possible attack scenario. The collected evidence does not independently confirm every stage.
 
 ---
 
-# 🕒 Timeline Reconstruction
+# 📋 07. The 4 Ws — Incident Summary
 
-I used timestamps from different log sources to reconstruct the sequence of activity.
+| Question | Investigation Context |
+|---|---|
+| WHO? | Web application service account and the user involved in the group membership modification |
+| WHAT? | Suspicious HTTP activity, successful authentication, group membership change and remote access |
+| WHEN? | 11 August 2026 |
+| WHERE? | Web server, Domain Controller and internal file server |
 
-| Investigation Stage | Data Source | Purpose |
-|---|---|---|
-| Initial activity | Web Logs | Identify suspicious HTTP requests |
-| Authentication | Windows Security | Investigate successful logons |
-| Privilege changes | Windows Security | Review group membership modifications |
-| Remote access | Windows Security / Zeek | Investigate remote sessions |
-| Network activity | Zeek | Correlate source and destination systems |
-| Final assessment | Splunk | Combine evidence and document findings |
+### Systems involved
 
-When correlating events, timestamps must be normalized to a common timezone and potential differences between system clocks must be considered.
+| System | Role |
+|---|---|
+| AUR-WEB01 | Web server |
+| AUR-DC01 | Domain Controller |
+| AUR-FS01 | File server |
+| AUR-SIM01 | System associated with Zeek RDP telemetry |
 
----
-
-# 📊 Key Windows Security Events
-
-| Event ID | Description | Security Relevance |
-|---|---|---|
-| 4624 | Successful logon | Authentication monitoring |
-| 4625 | Failed logon | Brute-force and authentication investigation |
-| 4672 | Special privileges assigned | Privileged session monitoring |
-| 4688 | Process creation | Endpoint activity investigation |
-| 4728 | Member added to global security group | Privilege and group membership monitoring |
-
-These events provide useful visibility into authentication, account activity, and changes to Windows security configuration.
+This mapping helped organize the investigation and understand which systems generated the relevant evidence.
 
 ---
 
-# 📝 Incident Assessment
+# 🔬 08. Key Technical Findings
 
-The investigation demonstrates how suspicious activity involving a web application service account can be examined across multiple telemetry sources.
+The investigation demonstrated how different event sources can be used together.
 
-The analysis focused on:
-
-- Unusual web application requests.
-- Windows authentication activity.
-- Service account behavior.
-- Privileged group membership changes.
-- Network and remote-interactive logons.
-- Internal network connections.
-- Directional data transfer metrics.
-
-### Analytical Limitations
-
-It is important to distinguish between observed events and confirmed malicious activity.
-
-| Observation | What it establishes | What it does not establish |
-|---|---|---|
-| Successful logon | Authentication was recorded | Account compromise |
-| Group membership change | A membership modification occurred | Unauthorized privilege escalation |
-| Remote-interactive logon | A remote session was recorded | Malicious lateral movement |
-| Network data transfer | Bytes were exchanged | Data exfiltration |
-
-The collected telemetry can support hypotheses of service account abuse, privilege escalation, and lateral movement.
-
-However, additional endpoint, application, and network evidence would be required to confirm compromise or data exfiltration.
+| Evidence | Security Meaning |
+|---|---|
+| HTTP POST | Investigate unusual web application requests |
+| Event ID 4624 / Logon Type 4 | Investigate batch authentication |
+| Event ID 4728 | Investigate global security group changes |
+| Event ID 4624 / Logon Type 3 | Investigate network authentication |
+| Event ID 4624 / Logon Type 10 | Investigate remote-interactive authentication |
+| Zeek `rdp` | Examine RDP network activity |
+| Zeek `conn` | Analyze connection metadata and data volume |
 
 ---
 
-# 🚀 Skills Demonstrated
+# 📝 09. Incident Assessment & Conclusion
 
-<p align="center">
-  <img src="https://img.shields.io/badge/SIEM-Splunk-65A637?style=flat-square" />
-  <img src="https://img.shields.io/badge/Query-SPL-orange?style=flat-square" />
-  <img src="https://img.shields.io/badge/Windows-Event%20Analysis-0078D4?style=flat-square" />
-  <img src="https://img.shields.io/badge/Network-Zeek-blue?style=flat-square" />
-  <img src="https://img.shields.io/badge/Blue%20Team-Threat%20Detection-0A66C2?style=flat-square" />
-</p>
+The investigation identified a sequence of suspicious activities involving a web application service account.
 
-- SIEM investigation using Splunk.
-- SPL query development and optimization.
-- Windows Security Event Log analysis.
-- Authentication and Logon Type investigation.
-- Service account monitoring.
-- Privileged group membership analysis.
-- Potential privilege escalation investigation.
-- Network connection analysis using Zeek.
-- RDP telemetry investigation.
-- Cross-source event correlation.
-- Incident timeline reconstruction.
-- Evidence-based security reporting.
-- Critical assessment of security findings.
+By combining web logs, Windows Security events, and Zeek network telemetry, I was able to examine:
+
+- Unusual requests targeting the customer portal.
+- Batch authentication activity.
+- Changes to global security group membership.
+- Subsequent network and remote-interactive logons.
+- RDP activity between internal systems.
+- Network traffic exchanged during the connection.
+
+The overall sequence may be consistent with service account abuse, privilege escalation, and lateral movement.
+
+However, the collected evidence does not independently establish a confirmed compromise or prove that sensitive information was exfiltrated.
+
+Further investigation would be necessary to validate the legitimacy of the group membership change, inspect endpoint activity, and determine whether sensitive data was accessed or transferred.
+
+**The key takeaway:** effective SOC investigation requires correlating multiple sources of telemetry and distinguishing confirmed observations from hypotheses.
 
 ---
 
-# 🎓 What I Learned
+# 🧠 10. What I Learned
 
-This investigation helped me develop a better understanding of how SOC analysts investigate suspicious activity across multiple layers of an enterprise environment.
+During this investigation, I developed practical experience with:
 
-In particular, I learned the importance of:
+### Splunk & SPL
+- Searching Windows Security and network indexes.
+- Filtering events by Event ID.
+- Working with sourcetypes.
+- Extracting and displaying relevant fields.
+- Sorting events chronologically.
+- Narrowing investigations using time ranges.
 
-1. Starting with a clear investigative hypothesis.
-2. Selecting the correct log sources and time ranges.
-3. Using Windows Event IDs to investigate authentication and privilege changes.
-4. Understanding the difference between Windows Logon Types.
-5. Correlating endpoint activity with network telemetry.
-6. Using Zeek to investigate connection metadata.
-7. Reconstructing an incident timeline.
-8. Avoiding unsupported conclusions when interpreting security events.
+### Windows Security
+- Understanding successful and failed logons.
+- Identifying Batch Logon activity.
+- Differentiating Network and Remote Interactive authentication.
+- Investigating privileged group membership modifications.
+- Understanding the relevance of Event IDs 4624, 4625, 4672, 4688 and 4728.
 
-The most important takeaway is that effective incident investigation requires correlation and context, not simply identifying individual suspicious events.
+### Network Analysis
+- Working with Zeek RDP logs.
+- Investigating internal network connections.
+- Understanding source and destination IP addresses.
+- Reviewing network ports.
+- Interpreting orig_bytes and resp_bytes.
+
+### SOC Investigation
+- Building an investigative hypothesis.
+- Correlating events across multiple systems.
+- Reconstructing an incident timeline.
+- Identifying possible lateral movement.
+- Distinguishing suspicious activity from confirmed compromise.
+- Producing an evidence-based incident assessment.
+
+---
+
+## 🏁 Final Takeaway
+
+This project helped me understand how a SOC analyst can investigate suspicious service account activity by combining SIEM searches, Windows Security auditing, and network telemetry.
+
+Instead of relying on a single alert or event, I followed the activity across different systems to build a broader picture of what may have happened.
+
+**From authentication logs to network correlation — every event contributes to the investigation.**
 
 ---
 
 ## ⚖️ Disclaimer
 
-This project is based on a simulated cybersecurity training environment.
-
-It is intended exclusively for educational purposes and as a demonstration of practical SOC investigation skills.
+This project is based on a simulated TryHackMe training environment and is intended for educational and portfolio purposes only.
 
 No real organization, production infrastructure, credentials, or customer data are represented.
 
 ---
 
 <p align="center">
-  <b>🔐 Blue Team | SOC Analysis | Continuous Learning</b>
-  <br>
-  <i>Learning to detect, investigate, correlate, and respond.</i>
+  <b>🔐 Blue Team | SOC Analyst | Threat Detection | Incident Investigation</b>
+  <br><br>
+  <i>Investigate the evidence. Correlate the events. Understand the attack.</i>
 </p>
+
