@@ -187,7 +187,7 @@ This step helped establish a baseline for the subsequent authentication investig
 
 ### 📸 Evidence 01 — Windows Batch Logon
 
-![Windows Batch Logon Investigation](images/01-windows-batch-logon.png)
+![Windows Batch Logon Investigation](01-windows-batch-logon.png)
 
 ---
 
@@ -243,7 +243,7 @@ The event must be evaluated against authorized administrative activity and the a
 
 ### 📸 Evidence 02 — Privileged Group Membership
 
-![Windows Group Membership Investigation](images/02-privileged-group-membership.png)
+![Windows Group Membership Investigation](02-privileged-group-membership.png)
 
 ---
 
@@ -289,7 +289,7 @@ The `table` command was used to organize the relevant information, while `sort _
 
 ### 📸 Evidence 03 — Network and Remote Interactive Logons
 
-![Network and Remote Interactive Logons](images/03-network-remote-logons.png)
+![Network and Remote Interactive Logons](03-network-remote-logons.png)
 
 ---
 
@@ -397,7 +397,7 @@ To confirm possible exfiltration, additional evidence would be required, such as
 
 ### 📸 Evidence 04 — Zeek Connection Analysis
 
-![Zeek Network Connection Analysis](images/04-zeek-network-traffic.png)
+![Zeek Network Connection Analysis](04-zeek-network-traffic.png)
 
 ---
 
